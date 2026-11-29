@@ -66,4 +66,4 @@ See `edgebench/requirements.txt`. **Cross-version comparisons must re-run `calib
 
 ## License
 
-Code: MIT (see [LICENSE](LICENSE)). Report text and figures: CC BY 4.0 — reuse with attribution.
+Code: MIT (see [LICENSE](LICENSE)). Report text and figures: CC BY 4.0 — see [LICENSE-REPORT.md](LICENSE-REPORT.md).

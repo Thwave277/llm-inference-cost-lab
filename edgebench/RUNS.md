@@ -22,6 +22,9 @@
 | `runs/env.json` | `python -m edgebench env` | 本机 GPU / 驱动 / 版本快照 | 6.1 |
 | `runs/fit.json` | `python -m edgebench fit` | 三个真实点拟合出 t0=0.83 ms、BW=256 GB/s | 5.2 |
 
+带 `*` 或 `-full` 的行覆盖了多个分片文件：`sweep-2026112*.jsonl` 是 7 个文件（同一轮连续跑，按 `tag` 区分），
+`prefill-*-full.json` / `-long.json` 是冷机与热机的两次测量。逐文件的完整清单：`git ls-files edgebench/runs-4090`。
+
 ## 口径提醒
 
 - `sweep-*.jsonl` 是**追加写**的：同一个文件里可能有多组实验，读的时候按 `tag` 字段筛

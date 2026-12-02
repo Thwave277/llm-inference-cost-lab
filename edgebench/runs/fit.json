@@ -1,29 +1,30 @@
 {
   "t0_ms": 0.83,
-  "bw_gbs": 0.3,
-  "bw_eff": 0.001,
+  "bw_gbs": 256.5,
+  "bw_eff": 0.573,
   "r2": 0.9912,
   "points": [
     {
       "label": "Qwen3-1.7B Q4",
       "bytes": 1110000000.0,
       "ms": 5.3,
-      "pred_ms": 5.1578,
-      "err_pct": -2.6827
+      "pred_ms": 5.158,
+      "err_pct": 2.76
     },
     {
       "label": "Qwen3-1.7B Q8",
       "bytes": 1830000000.0,
       "ms": 7.67,
       "pred_ms": 7.965,
-      "err_pct": 3.8459
+      "err_pct": -3.7
     },
     {
       "label": "Qwen3-4B Q4",
       "bytes": 2500000000.0,
       "ms": 10.73,
-      "pred_ms": 10.5772,
-      "err_pct": -1.424
+      "pred_ms": 10.577,
+      "err_pct": 1.44
     }
-  ]
+  ],
+  "note": "bw_gbs 是相对标称 448 GB/s 的有效带宽；此文件在 2026-12-02 之前存的是单位 bug 的旧值（0.3），已重算"
 }

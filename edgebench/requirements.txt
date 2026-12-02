@@ -14,6 +14,9 @@ llama-cpp-python==0.3.38 # 只为拿它 vendor 的 llama.cpp 源码树来编译 
 # CUDA Toolkit 11.8（/usr/local/cuda），llama.cpp 用它编译；编译参数见 REPRODUCE.md 第 4 步
 # Ollama 0.40.16 —— 只用于笔记本侧（Windows）的 prefill/校准，不在 GPU 机里
 
+# ---- 只用来画图（costmodel/figures.py），不是测量链路的一部分 ----
+matplotlib==3.11.2
+
 # ---- 版本锁定说明 ----
 # 换 vLLM / transformers / torch 任一项，都必须重跑 `node ../costmodel/calibrate.mjs`，
 # 不要拿报告里的 801 GB/s、26.7× 直接外推：这些数绑定在 vLLM 0.10.2 的调度器实现上。

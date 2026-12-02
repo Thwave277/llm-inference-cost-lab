@@ -35,7 +35,7 @@ What remains is a capacity problem (KV) and a structural one (prefill compute / 
 ## What's inside
 
 ```
-costmodel/     zero-dependency analytic model (Node) + report + docx exports
+costmodel/     analytic model (Node) + report + figures + docx exports
 edgebench/     measurement toolkit: env, doctor, sweep, offload, ppl, tasks, probes
 edgebench/runs-4090/  raw results — 29 files, byte-for-byte as produced
 REPRODUCE.md   three tiers: no GPU → 8 GB laptop → rented 24 GB
@@ -58,6 +58,16 @@ python edgebench/selftest.py
 ```
 
 On a GPU, see [REPRODUCE.md](REPRODUCE.md).
+
+## Figures
+
+All six figures in the report are generated from the raw JSON under `edgebench/runs-4090/` — nothing is hand-drawn:
+
+```
+python costmodel/figures.py     # needs matplotlib; writes figures/*.svg + *.png
+```
+
+SVG is what GitHub renders; PNG is what the docx export embeds.
 
 ## Environment
 

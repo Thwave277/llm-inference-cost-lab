@@ -25,7 +25,13 @@
 带 `*` 或 `-full` 的行覆盖了多个分片文件：`sweep-2026112*.jsonl` 是 7 个文件（同一轮连续跑，按 `tag` 区分），
 `prefill-*-full.json` / `-long.json` 是冷机与热机的两次测量。逐文件的完整清单：`git ls-files edgebench/runs-4090`。
 
-## 口径提醒
+## 插图从哪来
+
+`costmodel/figures/fig1–fig6` 全部由本目录的数据生成（`python costmodel/figures.py`），对应关系：
+fig1 ← `sweep-20261124-141630.jsonl` + `moe-batch-vllm-gptq.jsonl`；fig2 ← `bench-offload-*.json`；
+fig3 ← `moe-ctx8192-vllm.jsonl`；fig4 ← `power-4b.jsonl`；fig5 ← `prefill-*-full.json`；fig6 ← `runs/fit.json`。
+
+## 口径提醒## 口径提醒
 
 - `sweep-*.jsonl` 是**追加写**的：同一个文件里可能有多组实验，读的时候按 `tag` 字段筛
 - 笔记本数据（`prefill-*`）是 Ollama 的 `prompt_eval_duration` 折算的，**不可**与 4090 的 vLLM 数字横比

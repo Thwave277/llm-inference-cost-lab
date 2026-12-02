@@ -7,7 +7,7 @@
 检查四件事：
   1. 所有 Python 脚本能编译（不落 __pycache__）
   2. 所有 JSON / JSONL 结果能解析
-  3. 报告里用反引号引用的文件都存在
+  3. 报告里用反引号引用的文件都存在，引用的插图（svg/png）也都在
   4. costmodel 的自测能过（有 node 的话）
 """
 import json
@@ -79,6 +79,17 @@ for r in sorted(refs):
     found = any(os.path.exists(os.path.join(s, r)) or
                 os.path.exists(os.path.join(s, os.path.basename(r))) for s in SEARCH)
     check("ref", found, r)
+
+# 3.5 报告里的插图
+img_refs = re.findall(r"!\[[^\]]*\]\(([^)]+)\)", open(rep_path, encoding="utf-8").read()) if os.path.exists(rep_path) else []
+for r in img_refs:
+    full = os.path.join(ROOT, "costmodel", r)
+    check("figure", os.path.exists(full), r)
+    png = full[:-4] + ".png" if full.endswith(".svg") else full
+    check("figure-png", os.path.exists(png), os.path.basename(png))
+check("figure-count", len(img_refs) >= 6, "只找到 %d 张插图" % len(img_refs))
+fig_py = os.path.join(ROOT, "costmodel", "figures.py")
+check("figure-script", os.path.exists(fig_py), "costmodel/figures.py")
 
 # 4. costmodel 自测（可选）
 node = shutil_which = None

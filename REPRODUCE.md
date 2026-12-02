@@ -18,6 +18,18 @@ python edgebench/selftest.py
 期望：`脚本 16 个 | 数据 29 个 | 报告引用 15 项` + `通过 / 失败 0`。
 它会检查四件事：脚本能否编译、JSON 能否解析、报告引用的文件在不在、costmodel 自测是否 6/6。
 
+## 重画插图（可选，20 秒）
+
+报告里的 6 张图完全由仓库内的原始 JSON 生成，想核对或改样式就跑：
+
+```
+python costmodel/figures.py
+```
+
+需要 `matplotlib`（唯一一个非标准库依赖，只用于画图）。输出 `costmodel/figures/*.svg` 与同名 `.png`，
+SVG 给 GitHub，PNG 给 `md2docx.py` 嵌进 docx。重画后 6 张图与报告里的数字应当逐点一致——
+如果有出入，说明 `edgebench/runs-4090/` 里的数据被动过，先查这个。
+
 ## 第 1 档前：没有 GPU 也能算（10 秒）
 
 复现成本模型的公式与预测，不需要显卡。

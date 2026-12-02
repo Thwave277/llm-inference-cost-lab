@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
 """REPORT.md -> docx. Single source of truth: the markdown file."""
 import io
+import os
 import re
 import sys
 
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.oxml.ns import qn
-from docx.shared import Cm, Pt, RGBColor
+from docx.shared import Cm, Inches, Pt, RGBColor
 
 FONT = "Microsoft YaHei"
 CODE_FONT = "Consolas"
@@ -97,6 +98,13 @@ def is_sep(cells):
     return all(re.fullmatch(r":?-{2,}:?", c.strip()) for c in cells if c.strip() != "") and any(cells)
 
 
+def caption(doc, text):
+    p = doc.add_paragraph()
+    p.alignment = 1
+    p.paragraph_format.space_after = Pt(10)
+    add_inline(p, text, size=9, color=GRAY)
+
+
 def build(md_path, out_path):
     text = io.open(md_path, encoding="utf-8").read()
     lines = text.split("\n")
@@ -152,6 +160,25 @@ def build(md_path, out_path):
             i += 1
             continue
 
+        if s.startswith("!["):
+            m = re.match(r"!\[([^\]]*)\]\(([^)]+)\)", s)
+            if m:
+                path = m.group(2)
+                png = path[:-4] + ".png" if path.lower().endswith(".svg") else path
+                if not os.path.isabs(png):
+                    png = os.path.join(os.path.dirname(os.path.abspath(md_path)), png)
+                if os.path.exists(png):
+                    para = doc.add_paragraph()
+                    para.alignment = 1  # center
+                    para.paragraph_format.space_before = Pt(4)
+                    para.paragraph_format.space_after = Pt(2)
+                    para.add_run().add_picture(png, width=Inches(6.1))
+            i += 1
+            continue
+        if s.startswith("**图 "):
+            caption(doc, s)
+            i += 1
+            continue
         if s.startswith("|"):
             rows = []
             while i < n and lines[i].strip().startswith("|"):

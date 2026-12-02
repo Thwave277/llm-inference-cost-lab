@@ -219,6 +219,10 @@ ms/token    = t_step / (batch × (1 + α·k))
 t ≈ 1.5 ms + bytes / 320 GB/s
 ```
 
+![带宽拟合：每 token 时间与读取字节数成正比](figures/fig6_fit.svg)
+
+**图 6**　本机三个校准点落在一条直线上：拟合 `t = 0.83 ms + bytes / 256 GB/s`（R² = 0.991）。三个点分别是 Qwen3-1.7B Q4、Qwen3-1.7B Q8、Qwen3-4B Q4。数据：`edgebench/runs/fit.json`。
+
 由此得到两条判断：
 
 1. 小模型慢不是因为带宽差，是因为固定开销摊不开。1.7B 每 token 理论搬运只要 3.5 ms，固定开销占了近三分之一
@@ -267,6 +271,10 @@ Qwen3-4B bf16，ctx 2048，每请求 128 token：
 **推论**：单请求优化与服务总成本之间差 26 倍。对 dense 模型，这是整套方案里最大的杠杆，比任何 kernel 优化都大一个量级。
 但这条不能直接套到 MoE 上——差多少，见 6.7。
 
+![batch 1 到 32 的吞吐与单步时间](figures/fig1_batch.svg)
+
+**图 1**　batch 曲线：吞吐随 batch 近似线性（dense 26.7×、MoE 18.3×），而单步时间只涨 20%（dense）到 75%（MoE）。左图纵轴是对数。数据：`sweep-20261124-141630.jsonl`、`moe-batch-vllm-gptq.jsonl`。
+
 ### 6.3 长上下文与 KV 量化：反直觉的那一条
 
 同一模型，batch 1，把 prompt 逐步填长：
@@ -313,6 +321,10 @@ Qwen3-30B-A3B（30.5B 总参 / 3.3B 激活）Q4_K_M，17.28 GiB，`-ngl 99` 全�
 | 36 | 10.5 | 84.8 | 0.04 |
 | 42 | 9.4 | 79.7 | 0.03 |
 | 48（全部在 CPU） | 8.4 | 74.2 | 0.03 |
+
+![MoE 专家卸载的 decode 与 prefill 曲线](figures/fig2_offload.svg)
+
+**图 2**　卸载曲线。左：decode 在第 1 层就掉 83%，之后是缓坡；右：prefill 没有断崖，因为 CPU 侧真的在做矩阵乘。两张图横轴都是 `--n-cpu-moe`（共 48 层）。数据：`bench-offload-30ba3b.json`、`bench-offload-cliff.json`。
 
 全量专家进显存时峰值占用 **17,922 MiB**，24 GB 卡装得下还有 6 GB 余量。
 
@@ -432,6 +444,10 @@ step 时间翻三倍，吞吐反而比 batch 8 低 14%。
 这就是"KV 是天花板"的实测形态：**不是 OOM，是排队**。超容量之后不会报错，只会悄悄变慢——
 所以线上观察到的"batch 加不上去"，往往是 KV 容量而不是算力。
 
+![8k 上下文下 batch 16 撞 KV 容量墙](figures/fig3_capacity.svg)
+
+**图 3**　同一个 50,160 token 的 KV 池，batch 16 的需求是 83k token：多出来的请求只能排队，单步时间翻三倍，吞吐反而降 14%。数据：`moe-ctx8192-vllm.jsonl`。
+
 ### 6.9 引擎选型被 batch 支配
 
 同一个模型（GGUF Q4 vs GPTQ Int4，量化格式不同，但可作量级参考）：
@@ -478,6 +494,10 @@ step 时间翻三倍，吞吐反而比 batch 8 低 14%。
    真正的成本是卡时（这台机器 2.3 元/小时），是电费的几千倍。
 
 这也是为什么大厂拼的是"每卡每秒多少 token"，而不是"每 token 多少瓦"。
+
+![每 token 能耗随 batch 下降，GPU 功耗几乎不变](figures/fig4_power.svg)
+
+**图 4**　每 token 能耗与 GPU 功耗。能耗掉 24.6× 全部来自吞吐，功率本身只从 283 W 涨到 301 W。右轴为功率，纵轴为对数。数据：`power-4b.jsonl`。
 
 ### 6.12 投机解码：收益完全由文本可预测性决定
 
@@ -561,6 +581,10 @@ decode 是带宽受限：每步把权重读一遍，算力闲着。prefill 反�
 | Qwen3-4B Q4 | 2.50 GB | 3,195 | 3,814 | 3,732 | **3,958** | 3,745 | — |
 | OLMoE-1B-7B Q4（1.3B 激活） | 4.21 GB | 4,093 | 7,497 | **8,285** | 7,921 | 7,448 | — |
 
+![三个模型的 prefill 吞吐随 prompt 长度变化](figures/fig5_prefill.svg)
+
+**图 5**　prefill 在 5060 上：先随长度上升，到 1.8k–3.6k token 后被功耗墙压下来。dense 达到标称算力的 57–60%，MoE 只有 35%（小 GEMM 打不满）。数据：`prefill-*-full.json`。
+
 单位 tok/s。反解有效算力：
 
 | 模型 | 平台吞吐 | 每 token 计算 | 有效算力 | 占标称（60 TFLOPS） |
@@ -627,6 +651,8 @@ t      = max(bytes/带宽, flops/有效算力) + 固定开销
 | `costmodel/costmodel.mjs` | 单步 decode 成本模型，跑对比表、找 batch 拐点、算 KV 拐点 |
 | `costmodel/calibrate.mjs` | 连 Ollama 真跑，反解 `bwEff` |
 | `costmodel/longctx.mjs` | 量长上下文的 KV 边际成本 |
+| `costmodel/prefill.mjs` | 量 prefill：长 prompt 的算力墙 |
+| `costmodel/figures.py` | 从原始 JSON 重画本报告的 6 张图（SVG + PNG） |
 | `costmodel/README.md` | 公式推导与实测数据 |
 
 常用命令：
@@ -634,6 +660,7 @@ t      = max(bytes/带宽, flops/有效算力) + 固定开销
 ```
 costmodel --model qwen3-1.7b --ctx 4096                 # 本机基线
 costmodel --model deepseek-v3 --wbits 8 --bwEff 0.7 --t0 1.5
+python costmodel/figures.py                              # 重画插图（SVG + PNG）
 node calibrate.mjs --model qwen3-4b --runs 5             # 反解 bwEff
 node longctx.mjs qwen3-1.7b 500                          # 量 KV 边际成本
 ```

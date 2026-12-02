@@ -9,7 +9,7 @@
 精简版：[costmodel/BRIEF.md](costmodel/BRIEF.md)（导出件 `推理算力成本评估报告-精简版.docx`，两页）
 复现指引：[REPRODUCE.md](REPRODUCE.md)（按硬件分三档，每档给命令 + 预期数字 + 耗时花费）
 数据索引：[edgebench/RUNS.md](edgebench/RUNS.md)（每个 json 是哪条命令跑的、对应哪一节）
-整包分发件：`llm-cost-lab-v1.9.zip`（含报告、脚本、全部实测数据，CRC 校验通过）
+整包分发件：`llm-cost-lab-v2.0.zip`（含报告、脚本、全部实测数据，CRC 校验通过）
 
 ---
 
@@ -49,9 +49,11 @@ llm-cost-lab/
 │   ├── costmodel.cmd          # Windows 包装
 │   ├── calibrate.mjs          # 连 Ollama 反解真实带宽
 │   ├── longctx.mjs            # 量 KV 的边际成本
-│   ├── md2docx.py             # REPORT.md → docx（单源维护）
+│   ├── md2docx.py             # REPORT.md → docx（单源维护，含插图）
+│   ├── figures.py             # 从原始 JSON 画 6 张图（SVG + PNG）
+│   ├── figures/               # 图：fig1_batch … fig6_fit
 │   ├── BRIEF.md               # 两页精简版
-│   ├── REPORT.md              # 主报告（v1.9）
+│   ├── REPORT.md              # 主报告（v2.0）
 │   └── README.md              # 模型本身的说明：公式、参数、局限
 ├── edgebench/                 # 实测工具：跑模型，出数字
 │   ├── edgebench/             # 包：env/doctor/pull/predict/fit/sweep/llama/offload/ppl/tasks/report
@@ -68,10 +70,20 @@ llm-cost-lab/
 │   ├── requirements.txt       # 冻结的版本（vLLM 0.10.2 / transformers 4.55.4 / torch 2.8.0）
 │   └── HANDOFF.md             # 给"另一台机器上的 agent"看的交接指令
 ├── REPRODUCE.md               # 三档复现指引
-└── llm-cost-lab-v1.9.zip      # 整包分发件
+└── llm-cost-lab-v2.0.zip      # 整包分发件
 ```
 
 ---
+
+## 插图
+
+报告里的 6 张图全部由 `edgebench/runs-4090/` 的原始 JSON 生成，没有手画的部分：
+
+```
+python costmodel/figures.py     # 需要 matplotlib，输出 figures/*.svg + *.png
+```
+
+SVG 给 GitHub，PNG 给 docx。
 
 ## 怎么用
 
@@ -99,6 +111,15 @@ python spec_probe.py --model <路径> --method ngram     # 投机解码
 远端（AutoDL）的 SSH 配置写成本地 `~/.ssh/config` 的 Host 块，别名 `autodl`，可直接 `ssh autodl`。
 
 ---
+
+## 版本记录
+
+| 版本 | 改动 |
+|---|---|
+| v2.0 | 报告加 6 张图（全部由原始 JSON 生成）；修正 `runs/fit.json` 里单位 bug 留下的旧值（0.3 → 256 GB/s） |
+| v1.9 | 选型决策矩阵、环境冻结声明、`selftest.py`、REPRODUCE 三档复现 |
+| v1.8 | 精度实验（PPL +12.6%，题型只差 1/32） |
+| v1.7 | 路由热度直测，把反推的 36% 换成实测 42.9% |
 
 ## 数据口径（重要）
 
